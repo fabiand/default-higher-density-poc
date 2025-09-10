@@ -1,0 +1,39 @@
+apiVersion: v1
+data:
+  SCRIPT: |
+    # 1. Enable kubelet drop-in
+    # maybe not needed anymore
+    # thsis will conflict with MC, because modifies ondisk service
+    echo -e "[Service]\nEnvironment=KUBELET_CONFIG_DROPIN_DIR_ALPHA=" > /etc/systemd/system/kubelet.service.d/50-swap-cnv.conf
+    
+    mkdir -p /etc/kubernetes/kubelet.conf.d/
+    # thsis will conflict with MC, because modifies ondisk kubelet
+    sed -i '/--config=/ a \      --config-dir=/etc/kubernetes/kubelet.conf.d/ \\' /etc/systemd/system/kubelet.service
+
+    # 2. Allow swap using drop-in
+    mkdir -p /etc/kubernetes/kubelet.conf.d/
+    cat <<EOY > /etc/kubernetes/kubelet.conf.d/50-cnv-swap.conf
+    apiVersion: kubelet.config.k8s.io/v1beta1
+    kind: KubeletConfiguration
+    featureGates:
+      NodeSwap: true
+    failSwapOn: false
+    memorySwap:
+      swapBehavior: LimitedSwap
+    #evictionSoft:
+    #  memory.available: "1Gi"
+    #evictionSoftGracePeriod:
+    #  memory.available: "1m30s"
+    EOY
+    systemctl daemon-reload
+    systemctl restart kubelet
+
+    # 3. Enable swap on zram, us e10% of ram for compression
+    # https://github.com/systemd/zram-generator
+    echo -e "[zram0]\nzram-size = ram / 10" > /etc/systemd/zram-generator.conf
+    systemctl daemon-reload
+    systemctl start systemd-zram-setup@zram0
+kind: ConfigMap
+metadata:
+  creationTimestamp: null
+  name: cmd
