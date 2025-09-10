@@ -32,6 +32,16 @@ sudo losetup -v --show -P -f swap.file
 ls /dev/loop*
 
 sudo blkid
-sudo test -e "/dev/disk/by-partlabel/$PF$MACHINEID" && echo "Yey. worked" || echo "NOOOOOO"
+if sudo test -e "/dev/disk/by-partlabel/$PF$MACHINEID";
+then
+  echo "Yey. worked"
+  mkswap "/dev/disk/by-partlabel/$PF$MACHINEID"
+  swapon --discard "/dev/disk/by-partlabel/$PF$MACHINEID"
+else
+  echo "NOOOOOO"
+fi
 
+swapon --show
+
+swapoff "/dev/disk/by-partlabel/$PF$MACHINEID"
 sudo losetup -d $(sudo losetup -nO NAME -j swap.file)

@@ -1,0 +1,16 @@
+[Unit]
+Description=Compressed Swap on /dev/zram0
+Documentation=man:kubevirt
+
+DefaultDependencies=no
+
+Before=swap.target
+ConditionPathExists=/dev/disk/by-partlabel/KSW-%m
+
+[Install]
+WantedBy=multi-user.target
+
+[Swap]
+What=/dev/disk/by-partlabel/KSW-%m
+#Priority=100
+Options=discard

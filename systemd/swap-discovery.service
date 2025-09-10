@@ -1,0 +1,14 @@
+[Unit]
+Description=Discover swap and conditionally enable it
+After=multi-user.target
+ConditionPathExists=/dev/disk/by-partlabel/KSW-%m
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=swapon --discard --fixpgsz -v /dev/disk/by-partlabel/KSW-%m ; swapon --show
+ExecStop=swapoff /dev/disk/by-partlabel/KSW-%m ; swapon --show
+StandardOutput=journal
+
+[Install]
+WantedBy=multi-user.target
