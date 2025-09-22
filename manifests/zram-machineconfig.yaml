@@ -1,0 +1,45 @@
+apiVersion: machineconfiguration.openshift.io/v1
+kind: KubeletConfig
+metadata:
+  name: custom-config 
+spec:
+  machineConfigPoolSelector:
+    matchLabels:
+      pools.operator.machineconfiguration.openshift.io/worker: ""
+#      machineconfiguration.openshift.io/role: worker
+  kubeletConfig: 
+    failSwapOn: false
+#    featureGates:
+#      NodeSwap: true
+#    memorySwap:
+#      swapBehavior: "LimitedSwap"
+---
+apiVersion: machineconfiguration.openshift.io/v1
+kind: MachineConfig
+metadata:
+  labels:
+    machineconfiguration.openshift.io/role: worker
+  name: 999-worker-zram
+spec:
+  kernelArguments:
+  - psi=1
+  config:
+    ignition:
+      version: 3.5.0
+    storage:
+      files:
+        - contents:
+            source: data:,%5Bzram0%5D%0Azram-fraction%20%3D%200.2
+          mode: 420
+          overwrite: true
+          path: /etc/systemd/zram-generator.conf
+    systemd:
+      units:
+        - enabled: true
+          name: "systemd-zram-setup@zram0.service"
+#          dropins:
+#            - name: "10-after-kubelet.conf"
+#              contents: |
+#                [Unit]
+#                After=kubelet.service
+#                #ConditionPathExists=/etc/kubernetes/kubelet.conf.d/50-cnv-swap.conf

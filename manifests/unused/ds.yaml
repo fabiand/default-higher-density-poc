@@ -1,30 +1,23 @@
 kind: DaemonSet
 apiVersion: apps/v1
 metadata:
-  name: wasp-agent
-  namespace: wasp
+  name: zram
   labels:
-    app: wasp
-    tier: node
+    app: zram
 spec:
   selector:
     matchLabels:
-      name: wasp
+      name: zram
   template:
     metadata:
       annotations:
-        description: >-
-          Configures swap for workloads
       labels:
-          name: wasp
+          name: zram
     spec:
-      serviceAccountName: wasp
-      hostPID: true
-      hostUsers: true
       terminationGracePeriodSeconds: 5
       containers:
-        - name: swapper
-          image: fedora:latest
+        - name: zram
+          image: quay.io/fedora/fedora:latest
           command: ["chroot"]
           args: ["/host", "bash", "-c", "$(SCRIPT)"]
           env:
@@ -32,7 +25,7 @@ spec:
               valueFrom:
                 configMapKeyRef:
                   name: cmd
-                  key: script
+                  key: SCRIPT
           imagePullPolicy: Always
           securityContext:
             privileged: true
