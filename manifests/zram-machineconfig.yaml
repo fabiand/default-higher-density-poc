@@ -19,7 +19,7 @@ kind: MachineConfig
 metadata:
   labels:
     machineconfiguration.openshift.io/role: worker
-  name: 999-worker-zram
+  name: 99-worker-zram
 spec:
   kernelArguments:
   - psi=1
