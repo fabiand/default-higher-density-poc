@@ -1,0 +1,29 @@
+apiVersion: machineconfiguration.openshift.io/v1
+kind: MachineConfig
+metadata:
+  labels:
+    machineconfiguration.openshift.io/role: worker
+    pools.operator.machineconfiguration.openshift.io/worker:
+  name: 99-worker-zram
+spec:
+  kernelArguments:
+  - psi=1
+  config:
+    ignition:
+      version: 3.5.0
+    storage:
+      files:
+        - contents:
+            source: data:,%5Bzram0%5D%0Azram-size%20%3D%200.3%20*%20ram
+          mode: 420
+          overwrite: true
+          path: /etc/systemd/zram-generator.conf
+    systemd:
+      units:
+        - enabled: true
+          name: "systemd-zram-setup@zram0.service"
+          dropins:
+            - name: "50-if-cnv-swap.conf"
+              contents: |
+                [Unit]
+                ConditionPathExists=/etc/kubernetes/kubelet.conf.d/50-cnv-swap.conf

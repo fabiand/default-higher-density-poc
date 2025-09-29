@@ -1,0 +1,25 @@
+apiVersion: machineconfiguration.openshift.io/v1
+kind: MachineConfig
+metadata:
+  labels:
+    machineconfiguration.openshift.io/role: worker
+    pools.operator.machineconfiguration.openshift.io/worker:
+  name: 99-worker-swap-file
+spec:
+  config:
+    ignition:
+      version: 3.5.0
+    systemd:
+      units:
+        - enabled: true
+          name: "var-tmp-cnv\x2dswap.file.swap"
+          dropins:
+            - name: "50-if-cnv-swap.conf"
+              contents: |
+                [Unit]
+                ConditionPathExists=/etc/kubernetes/kubelet.conf.d/50-cnv-swap.conf
+            - name: "51-cnv-swap-file.conf"
+              contents: |
+                [Swap]
+                What=/var/tmp/cnv-swap.file
+                Options=discard

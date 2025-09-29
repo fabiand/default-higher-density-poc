@@ -1,0 +1,39 @@
+#
+# For 4.20
+# In 4.21 replaced witn dropin into kubelet drop-in dir
+#
+apiVersion: machineconfiguration.openshift.io/v1
+kind: KubeletConfig
+metadata:
+  name: custom-config 
+spec:
+  machineConfigPoolSelector:
+    matchLabels:
+      pools.operator.machineconfiguration.openshift.io/worker: ""
+      #machineconfiguration.openshift.io/role: worker
+  kubeletConfig: 
+    failSwapOn: false
+    memorySwap:
+      swapBehavior: "LimitedSwap"
+---
+apiVersion: machineconfiguration.openshift.io/v1
+kind: MachineConfig
+metadata:
+  labels:
+    machineconfiguration.openshift.io/role: worker
+    pools.operator.machineconfiguration.openshift.io/worker:
+  name: 99-worker-cnv-swap-dropin
+spec:
+  config:
+    ignition:
+      version: 3.5.0
+    storage:
+#      directories:
+#      - path: /etc/kubernetes/kubelet.conf.d
+#        overwrite: true
+      files:
+        - contents:
+            source: data:,
+          mode: 420
+          overwrite: true
+          path: /etc/kubernetes/kubelet.conf.d/50-cnv-swap.conf
