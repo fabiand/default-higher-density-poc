@@ -9,17 +9,14 @@ spec:
   config:
     ignition:
       version: 3.5.0
+    storage:
+      files:
+        - path: /run/systemd/system/cnv-swap-file.service
+          overwrite: true
+          contents:
+            compression: "gzip"
+            source: "data:;base64,H4sICCTO42gAA2Nudi1zd2FwLWZpbGUuc2VydmljZQBtkkFrGzEQhe/6FYMbaAJdr1tobjrEyTYYcjB1S6DGBK12ZAtrNYs0u7Vb+t+jXdeJ3fQmpJn35nua5XdveSXuMOpgG7bk5W1AxRhB+QrQq9L1Z4g/VQPGOhQ3hjFIR1q5zMQxq7BGFlM0FFD2ZccrcUu+sr3mXPGm2NnIUebIOt+2JQaPyWU4OuSxJm/GVf55kmnfZYNMfyXEcoGhsxpX4tu+QUke44ZYfMVaWT/MkpRZ7jGKwnc2kK/RsxwtHm/mT19mD4XMOxVyrpv8RbnnGP2nfDH7UTzdT+WnkRDv4BDEKzlYA5ahIoz+PQP2QKLYoV4kYJ4n+qpKNTKvsMt/YSAgIy9+vwzyB8ooP96DpjY5Xpw6pjan1tK0zpUp2W1yXyBDg6G2MaYEI1zauqHAyjOkpCGiboPl/dX5BHpTUwXXkwmcGv+Vaxt4sL7dHZBUwjtvrrfDQ5YNtGcCSaEYdgF4cxLJa//w8+TfdN3Z+LYNUmFkavKAJRHDJQ2rp9wHKFuGNSWGJijN6d+PgNQcLIz5x2M585GVcyvxmMLBarqXdevYZm3EcNzFZxj7wHjoAgAA"
     systemd:
       units:
         - enabled: true
-          name: "var-tmp-cnv\x2dswap.file.swap"
-          dropins:
-            - name: "50-if-cnv-swap.conf"
-              contents: |
-                [Unit]
-                ConditionPathExists=/etc/kubernetes/kubelet.conf.d/50-cnv-swap.conf
-            - name: "51-cnv-swap-file.conf"
-              contents: |
-                [Swap]
-                What=/var/tmp/cnv-swap.file
-                Options=discard
+          name: "cnv-swap-file.service"

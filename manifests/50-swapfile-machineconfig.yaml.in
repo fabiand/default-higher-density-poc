@@ -1,0 +1,22 @@
+apiVersion: machineconfiguration.openshift.io/v1
+kind: MachineConfig
+metadata:
+  labels:
+    machineconfiguration.openshift.io/role: worker
+    pools.operator.machineconfiguration.openshift.io/worker:
+  name: 99-worker-swap-file
+spec:
+  config:
+    ignition:
+      version: 3.5.0
+    storage:
+      files:
+        - path: /run/systemd/system/cnv-swap-file.service
+          overwrite: true
+          contents:
+            compression: "gzip"
+            source: "data:;base64,SWAP_FILE_CONTENTS"
+    systemd:
+      units:
+        - enabled: true
+          name: "cnv-swap-file.service"

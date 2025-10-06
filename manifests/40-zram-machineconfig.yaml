@@ -14,7 +14,7 @@ spec:
     storage:
       files:
         - contents:
-            source: data:,%5Bzram0%5D%0Azram-size%20%3D%200.3%20*%20ram
+            source: data:,%5Bzram0%5D%0A%23zram-size%20%3D%200.3%20*%20ram%0Azram-fraction%20%3D%200.3
           mode: 420
           overwrite: true
           path: /etc/systemd/zram-generator.conf

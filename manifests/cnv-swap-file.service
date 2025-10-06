@@ -1,0 +1,28 @@
+[Unit]
+Description=Creates and enables a swap file
+After=local-fs.target
+Before=swap.target
+
+ConditionPathExists=/etc/kubernetes/kubelet.conf.d/50-cnv-swap.conf
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+Environment="SWAP_FILE=/var/tmp/cnv-swap.file"
+Environment="SWAP_SIZE_GB=2"
+
+# Create swap file if it doesn't exist
+ExecStartPre=dd if=/dev/zero of=${SWAP_FILE} bs=1G count=$SWAP_SIZE_GB iflag=fullblock
+# Set permissions (important for security)
+ExecStartPre=chmod 600 ${SWAP_FILE}
+# Set up Linux swap area
+ExecStartPre=mkswap --file ${SWAP_FILE}
+
+# Enable the swap file
+ExecStart=swapon ${SWAP_FILE}
+
+# Disable the swap file on stop/reboot (optional, but good practice)
+ExecStop=swapoff ${SWAP_FILE}
+
+[Install]
+WantedBy=multi-user.target
