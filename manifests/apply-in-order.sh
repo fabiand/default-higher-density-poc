@@ -2,9 +2,12 @@
 
 set -ex
 
-cat swapfile-machineconfig.yaml.in  \
+SWFIN=$(ls -1 *-swapfile-machineconfig.yaml.in)
+SWFN=${SWFIN/.in/}
+
+cat $SWFIN  \
 | sed -e "s?SWAP_FILE_CONTENTS?$(gzip -c cnv-swap-file.service | base64 -w0)?g" \
-> swapfile-machineconfig.yaml
+> $SWFN
 
 for YAML in ??-*.yaml
 do
